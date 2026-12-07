@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
 import type { Phrase } from './domain/phrase.ts'
 import type { StateStorage } from './storage/appStorage.ts'
@@ -32,6 +32,10 @@ const docxFile = (rows: string[][]) =>
 const importInput = () =>
   screen.getByLabelText('Mettre à jour depuis ANGLAIS.docx')
 
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
 describe('App', () => {
   it('au premier lancement, pose la première phrase en français sans montrer la réponse', () => {
     launch()
@@ -60,6 +64,80 @@ describe('App', () => {
       const button = screen.getByRole('button', { name })
       expect(within(button).getByText(delay)).toBeInTheDocument()
     }
+  })
+
+  it('lit la réponse en anglais à la demande', async () => {
+    const user = userEvent.setup()
+    const speak = vi.fn()
+    const cancel = vi.fn()
+    class MockUtterance {
+      lang = ''
+      onerror: ((event: SpeechSynthesisErrorEvent) => void) | null = null
+      onend: ((event: SpeechSynthesisEvent) => void) | null = null
+      readonly text: string
+
+      constructor(text: string) {
+        this.text = text
+      }
+    }
+    vi.stubGlobal('speechSynthesis', { speak, cancel })
+    vi.stubGlobal('SpeechSynthesisUtterance', MockUtterance)
+    launch('2026-03-10', [bonjour])
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: 'Écouter la réponse' }))
+
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(speak).toHaveBeenCalledOnce()
+    expect(speak.mock.calls[0][0]).toMatchObject({
+      text: 'Hello',
+      lang: 'en-US',
+    })
+  })
+
+  it('remplace une lecture en cours sans afficher une erreur d’annulation', async () => {
+    const user = userEvent.setup()
+    const speak = vi.fn()
+    const cancel = vi.fn()
+    class MockUtterance {
+      lang = ''
+      onerror: ((event: SpeechSynthesisErrorEvent) => void) | null = null
+      onend: ((event: SpeechSynthesisEvent) => void) | null = null
+      readonly text: string
+
+      constructor(text: string) {
+        this.text = text
+      }
+    }
+    vi.stubGlobal('speechSynthesis', { speak, cancel })
+    vi.stubGlobal('SpeechSynthesisUtterance', MockUtterance)
+    launch('2026-03-10', [bonjour])
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    const button = screen.getByRole('button', { name: 'Écouter la réponse' })
+    await user.click(button)
+    const firstUtterance = speak.mock.calls[0][0]
+    await user.click(button)
+
+    expect(firstUtterance.onerror).toBeNull()
+    expect(firstUtterance.onend).toBeNull()
+    expect(cancel).toHaveBeenCalledTimes(2)
+    expect(speak).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('signale quand la lecture audio n’est pas disponible', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal('speechSynthesis', undefined)
+    vi.stubGlobal('SpeechSynthesisUtterance', undefined)
+    launch('2026-03-10', [bonjour])
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: 'Écouter la réponse' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'La lecture audio n’est pas disponible dans ce navigateur.',
+    )
   })
 
   it('après une note, passe à la phrase suivante sans montrer sa réponse', async () => {
@@ -317,6 +395,11 @@ describe('App', () => {
 
     await user.keyboard('{Enter}')
     expect(screen.getByText('Hello')).toHaveFocus()
+
+    await user.tab()
+    expect(
+      screen.getByRole('button', { name: 'Écouter la réponse' }),
+    ).toHaveFocus()
 
     await user.tab()
     expect(screen.getByRole('button', { name: /^Rapidement/ })).toHaveFocus()

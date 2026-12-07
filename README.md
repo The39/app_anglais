@@ -9,6 +9,8 @@ Pour chaque phrase :
 3. Vous indiquez si vous avez su répondre : « Rapidement, sans hésitation », « Moyennement » ou « Pas du tout ».
 4. L’application enregistre ce choix et décide quand reposer la phrase.
 
+Après affichage, le bouton « Écouter la réponse » lance la lecture vocale en anglais si elle est disponible dans le navigateur.
+
 Au premier lancement, toutes les phrases sont posées.
 
 ## Lancer l’application
