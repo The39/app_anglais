@@ -1,0 +1,330 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import App from './App.tsx'
+import type { Phrase } from './domain/phrase.ts'
+import type { StateStorage } from './storage/appStorage.ts'
+import { buildDocx } from './test/docxFixture.ts'
+
+const bonjour: Phrase = { french: 'Bonjour', english: 'Hello' }
+const merci: Phrase = { french: 'Merci', english: 'Thank you' }
+const salut: Phrase = { french: 'Salut', english: 'Hi' }
+const deck = [bonjour, merci, salut]
+
+function launch(
+  day = '2026-03-10',
+  seedPhrases = deck,
+  storage?: StateStorage | null,
+) {
+  return render(
+    <App
+      now={() => new Date(`${day}T09:00:00`)}
+      seedPhrases={seedPhrases}
+      storage={storage}
+    />,
+  )
+}
+
+// La copie donne un Uint8Array<ArrayBuffer>, seul type que TypeScript accepte comme BlobPart.
+const docxFile = (rows: string[][]) =>
+  new File([new Uint8Array(buildDocx(rows))], 'ANGLAIS.docx')
+
+const importInput = () =>
+  screen.getByLabelText('Mettre à jour depuis ANGLAIS.docx')
+
+describe('App', () => {
+  it('au premier lancement, pose la première phrase en français sans montrer la réponse', () => {
+    launch()
+
+    expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 3')).toBeInTheDocument()
+    expect(screen.queryByText('Hello')).not.toBeInTheDocument()
+  })
+
+  it('montre la réponse en anglais puis les trois façons de noter sa réponse, avec le délai de revue', async () => {
+    const user = userEvent.setup()
+    launch()
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+
+    expect(screen.getByText('Hello')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Voir la réponse' }),
+    ).not.toBeInTheDocument()
+    const expectedDelays = [
+      [/^Rapidement, sans hésitation/, 'À revoir dans 7 jours'],
+      [/^Moyennement/, 'À revoir dans 3 jours'],
+      [/^Pas du tout/, 'À revoir demain'],
+    ] as const
+    for (const [name, delay] of expectedDelays) {
+      const button = screen.getByRole('button', { name })
+      expect(within(button).getByText(delay)).toBeInTheDocument()
+    }
+  })
+
+  it('après une note, passe à la phrase suivante sans montrer sa réponse', async () => {
+    const user = userEvent.setup()
+    launch()
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Moyennement/ }))
+
+    expect(screen.getByText('Merci')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 2 sur 3')).toBeInTheDocument()
+    expect(screen.queryByText('Bonjour')).not.toBeInTheDocument()
+    expect(screen.queryByText('Thank you')).not.toBeInTheDocument()
+  })
+
+  it('au premier lancement, passe toutes les phrases puis annonce la fin de la séance', async () => {
+    const user = userEvent.setup()
+    launch()
+
+    for (const { french, english } of deck) {
+      expect(screen.getByText(french)).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+      expect(screen.getByText(english)).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: /^Moyennement/ }))
+    }
+
+    expect(
+      screen.getByRole('heading', { name: 'Séance terminée' }),
+    ).toBeInTheDocument()
+  })
+
+  it('en fin de séance, annonce la date de la prochaine révision', async () => {
+    const user = userEvent.setup()
+    launch('2026-03-10', [bonjour])
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Pas du tout/ }))
+
+    expect(
+      screen.getByText('Prochaine révision : demain (mercredi 11 mars).'),
+    ).toBeInTheDocument()
+  })
+
+  it('double le délai annoncé pour « Rapidement » quand la phrase a déjà été réussie', async () => {
+    const user = userEvent.setup()
+    const firstLaunch = launch('2026-03-10', [bonjour])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Rapidement/ }))
+    firstLaunch.unmount()
+
+    launch('2026-03-17', [bonjour])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+
+    const easyButton = screen.getByRole('button', { name: /^Rapidement/ })
+    expect(
+      within(easyButton).getByText('À revoir dans 14 jours'),
+    ).toBeInTheDocument()
+  })
+
+  it('permet de noter au clavier avec 1, 2 ou 3, seulement quand la réponse est visible', async () => {
+    const user = userEvent.setup()
+    launch()
+
+    await user.keyboard('2')
+    expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    expect(screen.queryByText('Hello')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.keyboard('2')
+
+    expect(screen.getByText('Merci')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 2 sur 3')).toBeInTheDocument()
+  })
+
+  it.each([
+    { rating: 'Pas du tout', tooEarly: '2026-03-10', due: '2026-03-11' },
+    { rating: 'Moyennement', tooEarly: '2026-03-12', due: '2026-03-13' },
+    {
+      rating: 'Rapidement, sans hésitation',
+      tooEarly: '2026-03-16',
+      due: '2026-03-17',
+    },
+  ])(
+    'une phrase notée « $rating » le 2026-03-10 ne revient pas avant le $due',
+    async ({ rating, tooEarly, due }) => {
+      const user = userEvent.setup()
+      const firstLaunch = launch('2026-03-10', [bonjour])
+      await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+      await user.click(
+        screen.getByRole('button', { name: new RegExp(`^${rating}`) }),
+      )
+      firstLaunch.unmount()
+
+      const earlyLaunch = launch(tooEarly, [bonjour])
+      expect(
+        screen.getByRole('heading', { name: 'Rien à réviser aujourd’hui' }),
+      ).toBeInTheDocument()
+      expect(screen.queryByText('Bonjour')).not.toBeInTheDocument()
+      earlyLaunch.unmount()
+
+      launch(due, [bonjour])
+      expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    },
+  )
+
+  it('met le paquet à jour depuis un fichier Word : pose les nouvelles phrases et garde la progression', async () => {
+    const user = userEvent.setup()
+    launch('2026-03-10', [bonjour])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Rapidement/ }))
+
+    await user.upload(
+      importInput(),
+      docxFile([
+        ['Bonjour', 'Hello'],
+        ['Au revoir', 'Goodbye'],
+      ]),
+    )
+
+    expect(
+      await within(screen.getByRole('status')).findByText(
+        '2 phrases importées, dont 1 nouvelle.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Au revoir')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 1')).toBeInTheDocument()
+  })
+
+  it('garde le paquet importé au lancement suivant', async () => {
+    const user = userEvent.setup()
+    const firstLaunch = launch('2026-03-10', [bonjour])
+    await user.upload(
+      importInput(),
+      docxFile([
+        ['Bonjour', 'Hello'],
+        ['Au revoir', 'Goodbye'],
+      ]),
+    )
+    await within(screen.getByRole('status')).findByText(/phrases importées/)
+    firstLaunch.unmount()
+
+    launch('2026-03-10', [bonjour])
+
+    expect(screen.getByText('Phrase 1 sur 2')).toBeInTheDocument()
+  })
+
+  it.each([
+    {
+      rows: [['Bonjour', 'Hello']],
+      message: '1 phrase importée, aucune nouvelle.',
+    },
+    {
+      rows: [
+        ['Bonjour', 'Hello'],
+        ['Au revoir', 'Goodbye'],
+        ['Merci', 'Thank you'],
+      ],
+      message: '3 phrases importées, dont 2 nouvelles.',
+    },
+    {
+      rows: [
+        ['Bonjour', 'Hello'],
+        ['Sans traduction', ''],
+      ],
+      message:
+        '1 phrase importée, aucune nouvelle. Lignes ignorées (incomplètes ou en double) : 1.',
+    },
+  ])(
+    'annonce le résultat de l’import : $message',
+    async ({ rows, message }) => {
+      const user = userEvent.setup()
+      launch('2026-03-10', [bonjour])
+
+      await user.upload(importInput(), docxFile(rows))
+
+      expect(
+        await within(screen.getByRole('status')).findByText(message),
+      ).toBeInTheDocument()
+    },
+  )
+
+  it('refuse un fichier illisible : affiche l’erreur et garde le paquet actuel', async () => {
+    const user = userEvent.setup()
+    launch('2026-03-10', [bonjour])
+
+    await user.upload(
+      importInput(),
+      new File(['ceci n’est pas un zip'], 'ANGLAIS.docx'),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ce fichier n’est pas un document Word (.docx) valide.',
+    )
+    expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 1')).toBeInTheDocument()
+  })
+
+  it.each([
+    '{pas du json',
+    'null',
+    '[]',
+    '{"progress":"oups"}',
+    '{"phrases":"oups","progress":{}}',
+    '{"progress":{"bonjour":{"dueDate":"2026-03-11"}}}',
+  ])(
+    'repart de zéro si les données enregistrées sont inutilisables : %s',
+    async (garbage) => {
+      const user = userEvent.setup()
+      const firstLaunch = launch('2026-03-10', [bonjour])
+      await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+      await user.click(screen.getByRole('button', { name: /^Rapidement/ }))
+      firstLaunch.unmount()
+      const [storageKey] = Object.keys(localStorage)
+      localStorage.setItem(storageKey, garbage)
+
+      launch('2026-03-10', [bonjour])
+
+      expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    },
+  )
+
+  it('prévient quand la progression ne peut pas être enregistrée', async () => {
+    const user = userEvent.setup()
+    const fullStorage: StateStorage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException('Quota dépassé', 'QuotaExceededError')
+      },
+    }
+    launch('2026-03-10', [bonjour], fullStorage)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Rapidement/ }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Impossible d’enregistrer la progression',
+    )
+  })
+
+  it('prévient dès le lancement quand le navigateur refuse tout stockage', () => {
+    launch('2026-03-10', [bonjour], null)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Impossible d’enregistrer la progression',
+    )
+  })
+
+  it('se pilote entièrement au clavier : le focus suit la réponse puis la phrase suivante', async () => {
+    const user = userEvent.setup()
+    launch()
+    expect(
+      screen.getByRole('button', { name: 'Voir la réponse' }),
+    ).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Hello')).toHaveFocus()
+
+    await user.tab()
+    expect(screen.getByRole('button', { name: /^Rapidement/ })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('Merci')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Voir la réponse' }),
+    ).toHaveFocus()
+  })
+})

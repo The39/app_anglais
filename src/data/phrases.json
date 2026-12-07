@@ -1,0 +1,146 @@
+[
+  {
+    "french": "Les dernières choses à faire sont …",
+    "english": "The only things left to do are …"
+  },
+  {
+    "french": "Je ne veux pas laisser trainer le sujet",
+    "english": "I do not want to drag this topic out"
+  },
+  {
+    "french": "Je ne sais pas si cette nouvelle fonctionnalité en vaut la peine",
+    "english": "I don’t know if this new feature is worth it"
+  },
+  {
+    "french": "Je dois analyser ce sujet plus en détail",
+    "english": "I need to drill down into this topic"
+  },
+  {
+    "french": "Je dois clôturer ce sujet",
+    "english": "I need to wrap up/finalize this topic"
+  },
+  {
+    "french": "Je vais m’occuper du problème (sans forcément le résoudre)",
+    "english": "I will handle/deal with/address the problem"
+  },
+  {
+    "french": "Nous devons résoudre le problème",
+    "english": "We need to resolve this issue"
+  },
+  {
+    "french": "Sur le graphique à barres suivants, nous pouvons voir…",
+    "english": "In the following bar chart/bar graph we can see…"
+  },
+  {
+    "french": "Prolonger la courbe",
+    "english": "Extend the curve"
+  },
+  {
+    "french": "J’ai fini l’analyse détaillée",
+    "english": "I’ve finished the detailed analysis / I have wrapped up the drill-down"
+  },
+  {
+    "french": "Je te laisse en prendre connaissance",
+    "english": "I’ll give you some time to review it"
+  },
+  {
+    "french": "Ma réunion sera terminée",
+    "english": "My meeting will be over"
+  },
+  {
+    "french": "Ma réunion se termine à 10h",
+    "english": "My meeting ends at 10 am"
+  },
+  {
+    "french": "J’ai besoin de réserver du temps pour cette tâche",
+    "english": "I need to set aside time for this task"
+  },
+  {
+    "french": "La durée de vie d’un composant",
+    "english": "The component’s service life"
+  },
+  {
+    "french": "La durée de vie attendu d’un composant",
+    "english": "The component’s expected service life"
+  },
+  {
+    "french": "En fonctionnement",
+    "english": "In service / in operation"
+  },
+  {
+    "french": "Je vous tiens au courant",
+    "english": "I will keep you posted / I will keep you updated / I will keep you in the loop"
+  },
+  {
+    "french": "Quelle que soit la solution qu’on choisisse",
+    "english": "Whatever solution we choose / Regardless of the solution we choose"
+  },
+  {
+    "french": "D’accord, ça me convient",
+    "english": "Ok, that suits me / Ok, that works for me"
+  },
+  {
+    "french": "Je dois developer mes compétences dans ce domaine",
+    "english": "I need to upskill in this field"
+  },
+  {
+    "french": "La durée entre 2 points",
+    "english": "The time interval/ the time elapsed between 2 data points"
+  },
+  {
+    "french": "Pistes d’amelioration",
+    "english": "Opportunities for improvement"
+  },
+  {
+    "french": "Merci pour le travail effectué",
+    "english": "Thank you for the work you’ve done"
+  },
+  {
+    "french": "Rectangle en ligne pointillé bleu",
+    "english": "Blue dashed rectangle"
+  },
+  {
+    "french": "Plus on a de points, plus la différence est faible",
+    "english": "The more points we have, the smaller the difference"
+  },
+  {
+    "french": "Si on trace la différence en fonction du nombre de points",
+    "english": "if we plot the difference against the number of points"
+  },
+  {
+    "french": "La valeur entourée en bleu",
+    "english": "The value outlined in blue"
+  },
+  {
+    "french": "J’ai rencontré le problème suivant et c’est bloquant",
+    "english": "I ran into/came across/encountered the following issue and it’s blocking my work"
+  },
+  {
+    "french": "Je dois rattraper mon retard sur le sujet",
+    "english": "I need to catch up on this topic"
+  },
+  {
+    "french": "Je ne sais pas si c’est une avancée majeure",
+    "english": "I do not know if it is a breakthrough"
+  },
+  {
+    "french": "Faisons le point sur le projet",
+    "english": "Let’s catch up on the project"
+  },
+  {
+    "french": "Poser votre question",
+    "english": "Ask your question"
+  },
+  {
+    "french": "Poser vos questions à l’avance",
+    "english": "Submit your question beforehand"
+  },
+  {
+    "french": "D’un point de vue technique, la solution est faisable",
+    "english": "From a technical perspective/point of view, the solution is feasible"
+  },
+  {
+    "french": "J’ai du mal à trouver les bons mots",
+    "english": "I’m struggling to find the right words"
+  }
+]

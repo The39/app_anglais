@@ -1,0 +1,83 @@
+# Anglais
+
+Application React pour réviser des phrases d’anglais avec une répétition espacée. Les phrases viennent de `ANGLAIS.docx`, un tableau à deux colonnes : français | anglais.
+
+Pour chaque phrase :
+
+1. L’application pose la phrase en français.
+2. Vous cherchez la traduction anglaise, puis cliquez sur « Voir la réponse ».
+3. Vous indiquez si vous avez su répondre : « Rapidement, sans hésitation », « Moyennement » ou « Pas du tout ».
+4. L’application enregistre ce choix et décide quand reposer la phrase.
+
+Au premier lancement, toutes les phrases sont posées.
+
+## Lancer l’application
+
+Double-cliquez sur `Lancer-Anglais.bat` : le fichier `dist\index.html` s’ouvre dans le navigateur par défaut. Ce fichier est autonome (JavaScript et CSS inclus) : il peut aussi être ouvert directement, sans serveur ni Node.js.
+
+Si `dist\index.html` n’existe pas, construisez-le (voir « Développement »).
+
+La progression est enregistrée dans le navigateur (`localStorage`) : elle reste liée au navigateur utilisé, et changer de navigateur repart de zéro. Si le navigateur refuse d’écrire, un bandeau le signale. Si le navigateur vide ses données à la fermeture, la progression est perdue sans avertissement.
+
+## Mettre à jour les phrases
+
+Cliquez sur « Mettre à jour depuis ANGLAIS.docx » en bas de page et choisissez le document. Les nouvelles phrases sont ajoutées, la progression des phrases existantes est conservée et la séance du jour est recalculée.
+
+Le document doit contenir un tableau dont la première colonne est le français et la deuxième l’anglais. Les lignes incomplètes ou en double sont ignorées ; leur nombre est indiqué après l’import.
+
+Une phrase est reconnue par son texte français, sans tenir compte de la casse, des espaces ni du type d’apostrophe. Corriger l’anglais garde donc la progression. Modifier le français crée une nouvelle phrase, posée comme une phrase jamais vue.
+
+## Règles de révision
+
+| Réponse                     | Prochaine révision                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Pas du tout                 | le lendemain                                                                                            |
+| Moyennement                 | dans 3 jours                                                                                            |
+| Rapidement, sans hésitation | dans 7 jours, puis le double de l’intervalle précédent à chaque réussite rapide (14, 28, 56), max. 90 j |
+
+Une séance contient les phrases à réviser aujourd’hui ou en retard (les plus en retard d’abord), puis les phrases jamais vues, dans l’ordre du document. Une phrase n’est posée qu’une fois par séance.
+
+Raccourcis clavier, une fois la réponse affichée : `1` Rapidement, `2` Moyennement, `3` Pas du tout.
+
+## Développement
+
+Stack : Vite, React, TypeScript, Vitest et Testing Library, Oxlint, Prettier. Node.js 22.18 ou plus récent est nécessaire.
+
+```sh
+npm install          # dépendances
+npm run dev          # serveur de développement
+npm run build        # construit dist\index.html (fichier unique)
+npm test             # tests
+npm run lint         # Oxlint
+npm run format:check # Prettier
+```
+
+`npm run seed -- "<chemin>\ANGLAIS.docx"` régénère `src/data/phrases.json`, le jeu de phrases intégré à l’application. Ce jeu ne sert que tant qu’aucun import n’a été fait dans le navigateur ; ensuite, le document importé le remplace. Relancez `npm run build` après l’avoir régénéré.
+
+Organisation de `src/` :
+
+- `domain/` : règles métier pures (intervalles, progression, plan de séance) ;
+- `docx/` : lecture du fichier `.docx` ;
+- `storage/` : lecture et écriture du `localStorage` ;
+- `components/` : interface ;
+- `App.tsx` : assemblage et état de l’application.
+
+### Node.js sur ce poste
+
+Node.js a été installé sans droits administrateur dans `%LOCALAPPDATA%\Programs\nodejs` et n’est pas dans le `PATH`. Dans PowerShell, avant d’utiliser `npm` :
+
+```powershell
+$env:Path = "$env:LOCALAPPDATA\Programs\nodejs;" + $env:Path
+```
+
+Utilisez `npx.cmd` à la place de `npx` : la stratégie d’exécution de PowerShell bloque `npx.ps1`.
+
+## Faire évoluer l’application
+
+Inutile de repartir d’une ancienne conversation : le code, les tests, ce README et `AGENTS.md` portent le contexte du projet.
+
+1. Ouvrez une nouvelle session Copilot dans ce dossier. Si l’agent ne connaît pas le projet, demandez-lui de lire `AGENTS.md`.
+2. Décrivez une seule évolution par session.
+3. À la fin, vérifiez que les sections « Décisions et pièges » et « À faire » de `AGENTS.md` reflètent l’évolution, puis validez le commit.
+
+Chaque évolution étant un commit git, `git log` donne l’historique et `git revert` annule une évolution.
