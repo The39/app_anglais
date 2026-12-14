@@ -19,15 +19,21 @@ Double-cliquez sur `Lancer-Anglais.bat` : le fichier `dist\index.html` s’ouvre
 
 Si `dist\index.html` n’existe pas, construisez-le (voir « Développement »).
 
-La progression est enregistrée dans le navigateur (`localStorage`) : elle reste liée au navigateur utilisé, et changer de navigateur repart de zéro. Si le navigateur refuse d’écrire, un bandeau le signale. Si le navigateur vide ses données à la fermeture, la progression est perdue sans avertissement.
+La progression et les phrases ajoutées sont enregistrées dans le navigateur (`localStorage`) : elles restent liées au navigateur utilisé, et changer de navigateur repart de zéro. Si le navigateur refuse d’écrire, un bandeau le signale. Si le navigateur vide ses données à la fermeture, elles sont perdues sans avertissement.
+
+## Ajouter des phrases par thème
+
+En bas de page, ouvrez « Ajouter des phrases par thème », choisissez un thème et cochez les propositions français–anglais souhaitées. Vous pouvez sélectionner des phrases dans plusieurs thèmes avant de cliquer sur « Ajouter les phrases sélectionnées ». Les phrases déjà présentes sont signalées et ne sont pas ajoutées deux fois.
+
+Les thèmes « Travail » et « Réunions en science des données » sont intégrés à l’application : aucune connexion n’est nécessaire. Les phrases choisies rejoignent la liste à apprendre et la séance est recalculée, sans effacer la progression.
 
 ## Mettre à jour les phrases
 
-Cliquez sur « Mettre à jour depuis ANGLAIS.docx » en bas de page et choisissez le document. Les nouvelles phrases sont ajoutées, la progression des phrases existantes est conservée et la séance du jour est recalculée.
+Cliquez sur « Mettre à jour depuis ANGLAIS.docx » en bas de page et choisissez le document. Le contenu est fusionné avec la liste existante : les nouvelles phrases sont ajoutées, celles absentes du document restent dans la liste, la progression est conservée et la séance du jour est recalculée.
 
 Le document doit contenir un tableau dont la première colonne est le français et la deuxième l’anglais. Les lignes incomplètes ou en double sont ignorées ; leur nombre est indiqué après l’import.
 
-Une phrase est reconnue par son texte français, sans tenir compte de la casse, des espaces ni du type d’apostrophe. Corriger l’anglais garde donc la progression. Modifier le français crée une nouvelle phrase, posée comme une phrase jamais vue.
+Une phrase est reconnue par son texte français, sans tenir compte de la casse, des espaces ni du type d’apostrophe. À l’import, la version du document remplace celle déjà présente pour un même français : corriger l’anglais garde donc la progression. Modifier le français ajoute une nouvelle phrase sans supprimer l’ancienne.
 
 ## Règles de révision
 
@@ -54,7 +60,7 @@ npm run lint         # Oxlint
 npm run format:check # Prettier
 ```
 
-`npm run seed -- "<chemin>\ANGLAIS.docx"` régénère `src/data/phrases.json`, le jeu de phrases intégré à l’application. Ce jeu ne sert que tant qu’aucun import n’a été fait dans le navigateur ; ensuite, le document importé le remplace. Relancez `npm run build` après l’avoir régénéré.
+`npm run seed -- "<chemin>\ANGLAIS.docx"` régénère `src/data/phrases.json`, le jeu de phrases intégré à l’application. Ce jeu sert de base tant qu’aucun import ni ajout par thème n’a été enregistré dans le navigateur ; ensuite, la liste enregistrée est utilisée. Relancez `npm run build` après l’avoir régénéré.
 
 Organisation de `src/` :
 

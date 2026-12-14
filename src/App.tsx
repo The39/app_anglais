@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import DeckImport from './components/DeckImport.tsx'
+import PhraseCatalogue from './components/PhraseCatalogue.tsx'
 import SessionSummary from './components/SessionSummary.tsx'
 import StudyCard from './components/StudyCard.tsx'
 import defaultSeedPhrases from './data/phrases.json'
@@ -56,11 +57,24 @@ export default function App({
     const addedCount = phrases.filter(
       ({ french }) => !knownKeys.has(phraseKey(french)),
     ).length
-    setImportedPhrases(phrases)
-    setPlan(planSession(phrases, progress, today))
+    const merged = new Map(
+      deck.map((phrase) => [phraseKey(phrase.french), phrase]),
+    )
+    for (const phrase of phrases) merged.set(phraseKey(phrase.french), phrase)
+    const nextPhrases = [...merged.values()]
+    setImportedPhrases(nextPhrases)
+    setPlan(planSession(nextPhrases, progress, today))
     setPosition(0)
-    persist({ phrases, progress })
+    persist({ phrases: nextPhrases, progress })
     return addedCount
+  }
+
+  function handleAddPhrases(phrases: Phrase[]) {
+    const nextPhrases = [...deck, ...phrases]
+    setImportedPhrases(nextPhrases)
+    setPlan(planSession(nextPhrases, progress, today))
+    setPosition(0)
+    persist({ phrases: nextPhrases, progress })
   }
 
   return (
@@ -71,8 +85,8 @@ export default function App({
       <main>
         {saveFailed && (
           <p role="alert" className="banner">
-            Impossible d’enregistrer la progression : elle sera perdue à la
-            fermeture de cette page.
+            Impossible d’enregistrer la progression et les phrases : les
+            modifications seront perdues à la fermeture de cette page.
           </p>
         )}
         {position >= queue.length ? (
@@ -96,7 +110,7 @@ export default function App({
               />
             </div>
             <StudyCard
-              key={position}
+              key={`${position}:${phraseKey(queue[position].french)}`}
               phrase={queue[position]}
               today={today}
               previousIntervalDays={
@@ -109,6 +123,7 @@ export default function App({
       </main>
       <footer className="app-footer">
         <DeckImport onImport={handleImport} />
+        <PhraseCatalogue deck={deck} onAdd={handleAddPhrases} />
       </footer>
     </>
   )

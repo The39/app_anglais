@@ -299,6 +299,55 @@ button,
   color: var(--muted);
 }
 
+.phrase-catalogue {
+  margin-top: 1rem;
+}
+
+.phrase-catalogue summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.catalogue-content {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.catalogue-content select {
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.catalogue-phrase {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.catalogue-phrase > span,
+.catalogue-phrase > span > span {
+  display: block;
+}
+
+.catalogue-phrase [lang='en'],
+.catalogue-phrase > span > span:last-child:not([lang]) {
+  color: var(--muted);
+}
+
+.catalogue-content button {
+  justify-self: start;
+}
+
+.catalogue-content button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

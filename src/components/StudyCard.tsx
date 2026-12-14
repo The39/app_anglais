@@ -52,6 +52,11 @@ export default function StudyCard({
 
     function rateWithKeyboard(event: KeyboardEvent) {
       if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+      if (
+        event.target instanceof HTMLSelectElement ||
+        event.target instanceof HTMLInputElement
+      )
+        return
       const choice = ratingChoices.find(({ key }) => key === event.key)
       if (choice) onRate(choice.rating)
     }

@@ -20,6 +20,7 @@ Application React de révision d’anglais par répétition espacée, pour un ut
 - Les intervalles progressifs (valeurs dans `scheduling.ts`) ont été confirmés par l’utilisateur : en changer les valeurs se décide avec lui, puis se reporte dans le tableau « Règles de révision » du README.
 - Après affichage de la réponse, « Écouter la réponse » utilise la synthèse vocale du navigateur avec la langue `en-US`; l’application signale l’indisponibilité ou l’échec de la lecture.
 - La progression vit dans le `localStorage` du navigateur (clé `anglais-react:v1`, valeur `{ phrases, progress }`). Pour changer ce format, migrer vers une nouvelle clé versionnée (`anglais-react:v2`) en convertissant l’ancien contenu : `loadState` repart de zéro sur tout format inconnu.
+- Le catalogue de phrases fonctionne hors ligne. L’import Word fusionne avec la liste existante, y compris les ajouts du catalogue, et actualise l’anglais des phrases reconnues par leur français.
 - Le `.docx` source (OneDrive) peut être verrouillé tant que Word est ouvert : en lire une copie. Il porte une étiquette de sensibilité (Purview) : garder lui et `src/data/phrases.json` sur ce poste, et demander l’accord de l’utilisateur avant tout `git remote` ou `git push`.
 
 ## Terminer une évolution

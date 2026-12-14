@@ -266,6 +266,31 @@ describe('App', () => {
     expect(screen.getByText('Phrase 1 sur 1')).toBeInTheDocument()
   })
 
+  it('fusionne le document avec les phrases existantes et conserve leur progression', async () => {
+    const user = userEvent.setup()
+    const firstLaunch = launch('2026-03-10', [bonjour, merci])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Rapidement/ }))
+
+    await user.upload(
+      importInput(),
+      docxFile([
+        ['Bonjour', 'Good morning'],
+        ['Au revoir', 'Goodbye'],
+      ]),
+    )
+
+    expect(await screen.findByText('Merci')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 2')).toBeInTheDocument()
+    firstLaunch.unmount()
+
+    launch('2026-03-17', [bonjour, merci])
+    expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    expect(screen.getByText('Good morning')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 3')).toBeInTheDocument()
+  })
+
   it('garde le paquet importé au lancement suivant', async () => {
     const user = userEvent.setup()
     const firstLaunch = launch('2026-03-10', [bonjour])
@@ -282,6 +307,115 @@ describe('App', () => {
     launch('2026-03-10', [bonjour])
 
     expect(screen.getByText('Phrase 1 sur 2')).toBeInTheDocument()
+  })
+
+  it('ajoute les phrases cochées des thèmes et les conserve après un import Word', async () => {
+    const user = userEvent.setup()
+    const firstLaunch = launch('2026-03-10', [bonjour])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Rapidement/ }))
+
+    await user.click(screen.getByText('Ajouter des phrases par thème'))
+    await user.selectOptions(screen.getByLabelText('Thème'), 'Travail')
+    const proposition = screen.getByRole('checkbox', {
+      name: /Nous devons fixer une échéance/,
+    })
+    expect(proposition).toHaveAccessibleName(/We need to set a deadline/)
+    await user.click(proposition)
+    await user.selectOptions(
+      screen.getByLabelText('Thème'),
+      'Réunions en science des données',
+    )
+    await user.click(
+      screen.getByRole('checkbox', {
+        name: /Examinons les résultats du modèle/,
+      }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Ajouter les phrases sélectionnées' }),
+    )
+    await user.click(screen.getByText('Ajouter des phrases par thème'))
+
+    expect(
+      within(screen.getByRole('main')).getByText(
+        'Nous devons fixer une échéance.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 2')).toBeInTheDocument()
+    firstLaunch.unmount()
+
+    launch('2026-03-10', [bonjour])
+    expect(
+      screen.getByText('Nous devons fixer une échéance.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 2')).toBeInTheDocument()
+    await user.upload(importInput(), docxFile([['Au revoir', 'Goodbye']]))
+    expect(await screen.findByText('Phrase 1 sur 3')).toBeInTheDocument()
+    await user.click(screen.getByText('Ajouter des phrases par thème'))
+    await user.selectOptions(screen.getByLabelText('Thème'), 'Travail')
+    expect(
+      screen.getByRole('checkbox', { name: /Nous devons fixer une échéance/ }),
+    ).toBeDisabled()
+    await user.selectOptions(
+      screen.getByLabelText('Thème'),
+      'Réunions en science des données',
+    )
+    expect(
+      screen.getByRole('checkbox', {
+        name: /Examinons les résultats du modèle/,
+      }),
+    ).toBeDisabled()
+  })
+
+  it('ne note pas la réponse quand un raccourci est saisi dans le sélecteur de thème', async () => {
+    const user = userEvent.setup()
+    launch('2026-03-10', [bonjour, merci])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByText('Ajouter des phrases par thème'))
+    await user.click(screen.getByLabelText('Thème'))
+
+    await user.keyboard('2')
+
+    expect(
+      within(screen.getByRole('main')).getByText('Bonjour'),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('main')).getByText('Hello'),
+    ).toBeInTheDocument()
+  })
+
+  it('masque la réponse si un ajout place une autre phrase en tête de séance', async () => {
+    const user = userEvent.setup()
+    const cataloguePhrase = {
+      french: 'Nous devons fixer une échéance.',
+      english: 'We need to set a deadline.',
+    }
+    const firstLaunch = launch('2026-03-10', [cataloguePhrase, bonjour])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Pas du tout/ }))
+    firstLaunch.unmount()
+
+    launch('2026-03-11', [bonjour])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByText('Ajouter des phrases par thème'))
+    await user.selectOptions(screen.getByLabelText('Thème'), 'Travail')
+    await user.click(
+      screen.getByRole('checkbox', { name: /Nous devons fixer une échéance/ }),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Ajouter les phrases sélectionnées' }),
+    )
+
+    const main = within(screen.getByRole('main'))
+    expect(
+      main.getByText('Nous devons fixer une échéance.'),
+    ).toBeInTheDocument()
+    expect(
+      main.queryByText('We need to set a deadline.'),
+    ).not.toBeInTheDocument()
+    expect(
+      main.getByRole('button', { name: 'Voir la réponse' }),
+    ).toBeInTheDocument()
   })
 
   it.each([
