@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { catalogue } from '../data/catalogue.ts'
 import { phraseKey, type Phrase } from '../domain/phrase.ts'
+import Icon from './Icon.tsx'
 
 type PhraseCatalogueProps = {
   deck: Phrase[]
@@ -41,7 +42,13 @@ export default function PhraseCatalogue({ deck, onAdd }: PhraseCatalogueProps) {
 
   return (
     <details className="phrase-catalogue">
-      <summary>Ajouter des phrases par thème</summary>
+      <summary className="resource-action">
+        <span className="resource-icon">
+          <Icon name="layers" />
+        </span>
+        <span>Ajouter des phrases par thème</span>
+        <Icon name="chevron" />
+      </summary>
       <div className="catalogue-content">
         <label htmlFor="catalogue-theme">Thème</label>
         <select
@@ -56,25 +63,29 @@ export default function PhraseCatalogue({ deck, onAdd }: PhraseCatalogueProps) {
             </option>
           ))}
         </select>
-        {phrases.map((phrase) => {
-          const key = phraseKey(phrase.french)
-          const known = knownKeys.has(key)
-          return (
-            <label className="catalogue-phrase" key={key}>
-              <input
-                type="checkbox"
-                checked={known || selected.includes(key)}
-                disabled={known}
-                onChange={() => toggle(key)}
-              />
-              <span>
-                <span lang="fr">{phrase.french}</span>
-                <span lang="en">{phrase.english}</span>
-                {known && <span>Déjà dans votre liste</span>}
-              </span>
-            </label>
-          )
-        })}
+        {phrases.length > 0 && (
+          <div className="catalogue-list">
+            {phrases.map((phrase) => {
+              const key = phraseKey(phrase.french)
+              const known = knownKeys.has(key)
+              return (
+                <label className="catalogue-phrase" key={key}>
+                  <input
+                    type="checkbox"
+                    checked={known || selected.includes(key)}
+                    disabled={known}
+                    onChange={() => toggle(key)}
+                  />
+                  <span>
+                    <span lang="fr">{phrase.french}</span>
+                    <span lang="en">{phrase.english}</span>
+                    {known && <span>Déjà dans votre liste</span>}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        )}
         <p>
           {selectedPhrases.length}{' '}
           {selectedPhrases.length > 1
@@ -84,7 +95,7 @@ export default function PhraseCatalogue({ deck, onAdd }: PhraseCatalogueProps) {
         </p>
         <button
           type="button"
-          className="import-button"
+          className="primary"
           disabled={selectedPhrases.length === 0}
           onClick={addSelected}
         >

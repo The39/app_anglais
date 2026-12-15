@@ -13,6 +13,8 @@ Après affichage, le bouton « Écouter la réponse » lance la lecture vocale e
 
 Au premier lancement, toutes les phrases sont posées.
 
+L’interface « Carnet d’anglais » met la carte de révision au premier plan. La bibliothèque se trouve à droite sur ordinateur et sous la carte sur petit écran. L’illustration de Londres est intégrée au fichier HTML ; les modes clair et sombre suivent le réglage de votre appareil.
+
 ## Lancer l’application
 
 Double-cliquez sur `Lancer-Anglais.bat` : le fichier `dist\index.html` s’ouvre dans le navigateur par défaut. Ce fichier est autonome (JavaScript et CSS inclus) : il peut aussi être ouvert directement, sans serveur ni Node.js.
@@ -23,13 +25,13 @@ La progression et les phrases ajoutées sont enregistrées dans le navigateur (`
 
 ## Ajouter des phrases par thème
 
-En bas de page, ouvrez « Ajouter des phrases par thème », choisissez un thème et cochez les propositions français–anglais souhaitées. Chaque thème intégré propose 50 phrases. Vous pouvez sélectionner des phrases dans plusieurs thèmes avant de cliquer sur « Ajouter les phrases sélectionnées ». Les phrases déjà présentes sont signalées et ne sont pas ajoutées deux fois.
+Dans « Ma bibliothèque », ouvrez « Ajouter des phrases par thème », choisissez un thème et cochez les propositions français–anglais souhaitées. Chaque thème intégré propose 50 phrases. Vous pouvez sélectionner des phrases dans plusieurs thèmes avant de cliquer sur « Ajouter les phrases sélectionnées ». Les phrases déjà présentes sont signalées et ne sont pas ajoutées deux fois.
 
 Les thèmes « Travail » et « Réunions en science des données » sont intégrés à l’application : aucune connexion n’est nécessaire. Les phrases choisies rejoignent la liste à apprendre et la séance est recalculée, sans effacer la progression.
 
 ## Mettre à jour les phrases
 
-Cliquez sur « Mettre à jour depuis ANGLAIS.docx » en bas de page et choisissez le document. Le contenu est fusionné avec la liste existante : les nouvelles phrases sont ajoutées, celles absentes du document restent dans la liste, la progression est conservée et la séance du jour est recalculée.
+Dans « Ma bibliothèque », cliquez sur « Mettre à jour depuis ANGLAIS.docx » et choisissez le document. Le contenu est fusionné avec la liste existante : les nouvelles phrases sont ajoutées, celles absentes du document restent dans la liste, la progression est conservée et la séance du jour est recalculée.
 
 Le document doit contenir un tableau dont la première colonne est le français et la deuxième l’anglais. Les lignes incomplètes ou en double sont ignorées ; leur nombre est indiqué après l’import.
 

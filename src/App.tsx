@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import DeckImport from './components/DeckImport.tsx'
+import Icon from './components/Icon.tsx'
+import LondonPostcard from './components/LondonPostcard.tsx'
 import PhraseCatalogue from './components/PhraseCatalogue.tsx'
 import SessionSummary from './components/SessionSummary.tsx'
 import StudyCard from './components/StudyCard.tsx'
@@ -10,6 +12,7 @@ import { recordReview } from './domain/progress.ts'
 import type { Rating } from './domain/scheduling.ts'
 import { planSession } from './domain/session.ts'
 import type { ParsedDocx } from './docx/parseDocx.ts'
+import { formatDate } from './format.ts'
 import {
   browserStorage,
   loadState,
@@ -80,51 +83,99 @@ export default function App({
   return (
     <>
       <header className="app-header">
-        <h1>Anglais</h1>
+        <div className="masthead page-width">
+          <div className="brand">
+            <span className="brand-mark">
+              <Icon name="book" />
+            </span>
+            Carnet d’anglais
+          </div>
+          <span className="offline">
+            <span aria-hidden="true" />
+            Disponible hors ligne
+          </span>
+        </div>
       </header>
-      <main>
-        {saveFailed && (
-          <p role="alert" className="banner">
-            Impossible d’enregistrer la progression et les phrases : les
-            modifications seront perdues à la fermeture de cette page.
-          </p>
-        )}
-        {position >= queue.length ? (
-          <SessionSummary
-            title={
-              queue.length === 0
-                ? 'Rien à réviser aujourd’hui'
-                : 'Séance terminée'
-            }
-            today={today}
-            nextDueDate={planSession(deck, progress, today).nextDueDate}
-          />
-        ) : (
-          <>
-            <div className="session-progress">
-              <p>{`Phrase ${position + 1} sur ${queue.length}`}</p>
-              <progress
-                aria-label="Avancement de la séance"
-                value={position}
-                max={queue.length}
+      <div className="page-width">
+        <div className="hero">
+          <div>
+            <p className="eyebrow dateline">
+              <time dateTime={today}>{formatDate(today)}</time>
+            </p>
+            <h1>
+              La séance du jour<span>.</span>
+            </h1>
+            <p className="hero-intro">
+              Votre rendez-vous avec l’anglais, une phrase à la fois.
+            </p>
+          </div>
+          <LondonPostcard />
+        </div>
+        <div className="workspace">
+          <main aria-label="Révision">
+            {saveFailed && (
+              <p role="alert" className="banner">
+                Impossible d’enregistrer la progression et les phrases : les
+                modifications seront perdues à la fermeture de cette page.
+              </p>
+            )}
+            {position >= queue.length ? (
+              <SessionSummary
+                title={
+                  queue.length === 0
+                    ? 'Rien à réviser aujourd’hui'
+                    : 'Séance terminée'
+                }
+                today={today}
+                nextDueDate={planSession(deck, progress, today).nextDueDate}
               />
+            ) : (
+              <div className="panel session">
+                <div className="session-progress">
+                  <div className="session-heading">
+                    <h2>
+                      <Icon name="cards" /> Carte de révision
+                    </h2>
+                    <p className="counter">{`Phrase ${position + 1} sur ${queue.length}`}</p>
+                  </div>
+                  <progress
+                    aria-label="Avancement de la séance"
+                    value={position}
+                    max={queue.length}
+                  />
+                </div>
+                <StudyCard
+                  key={`${position}:${phraseKey(queue[position].french)}`}
+                  phrase={queue[position]}
+                  today={today}
+                  previousIntervalDays={
+                    progress[phraseKey(queue[position].french)]?.intervalDays ??
+                    0
+                  }
+                  onRate={handleRate}
+                />
+              </div>
+            )}
+          </main>
+          <aside className="sidebar" aria-labelledby="library-title">
+            <div className="panel library">
+              <p className="eyebrow">Ressources</p>
+              <h2 id="library-title">Ma bibliothèque</h2>
+              <PhraseCatalogue deck={deck} onAdd={handleAddPhrases} />
+              <DeckImport onImport={handleImport} />
             </div>
-            <StudyCard
-              key={`${position}:${phraseKey(queue[position].french)}`}
-              phrase={queue[position]}
-              today={today}
-              previousIntervalDays={
-                progress[phraseKey(queue[position].french)]?.intervalDays ?? 0
-              }
-              onRate={handleRate}
-            />
-          </>
-        )}
-      </main>
-      <footer className="app-footer">
-        <DeckImport onImport={handleImport} />
-        <PhraseCatalogue deck={deck} onAdd={handleAddPhrases} />
-      </footer>
+            <div className="tip">
+              <h3>
+                <Icon name="bulb" /> Le bon réflexe
+              </h3>
+              <p>
+                Essayez de dire la phrase à voix haute avant de regarder la
+                réponse.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </div>
     </>
   )
 }

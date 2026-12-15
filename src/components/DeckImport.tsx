@@ -5,6 +5,7 @@ import {
   type ParsedDocx,
 } from '../docx/parseDocx.ts'
 import { describeImport } from '../format.ts'
+import Icon from './Icon.tsx'
 
 const DOCX_MIME =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
@@ -47,8 +48,11 @@ export default function DeckImport({ onImport }: DeckImportProps) {
 
   return (
     <div className="deck-import">
-      <label className="import-button">
-        Mettre à jour depuis ANGLAIS.docx
+      <label className="resource-action import-button">
+        <span className="resource-icon">
+          <Icon name="upload" />
+        </span>
+        <span>Mettre à jour depuis ANGLAIS.docx</span>
         <input
           type="file"
           className="visually-hidden"
