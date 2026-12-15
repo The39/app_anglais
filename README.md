@@ -23,7 +23,7 @@ La progression et les phrases ajoutées sont enregistrées dans le navigateur (`
 
 ## Ajouter des phrases par thème
 
-En bas de page, ouvrez « Ajouter des phrases par thème », choisissez un thème et cochez les propositions français–anglais souhaitées. Vous pouvez sélectionner des phrases dans plusieurs thèmes avant de cliquer sur « Ajouter les phrases sélectionnées ». Les phrases déjà présentes sont signalées et ne sont pas ajoutées deux fois.
+En bas de page, ouvrez « Ajouter des phrases par thème », choisissez un thème et cochez les propositions français–anglais souhaitées. Chaque thème intégré propose 50 phrases. Vous pouvez sélectionner des phrases dans plusieurs thèmes avant de cliquer sur « Ajouter les phrases sélectionnées ». Les phrases déjà présentes sont signalées et ne sont pas ajoutées deux fois.
 
 Les thèmes « Travail » et « Réunions en science des données » sont intégrés à l’application : aucune connexion n’est nécessaire. Les phrases choisies rejoignent la liste à apprendre et la séance est recalculée, sans effacer la progression.
 
