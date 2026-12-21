@@ -25,7 +25,7 @@ La progression et les phrases ajoutées sont enregistrées dans le navigateur (`
 
 ## Déploiement GitHub Pages
 
-Le workflow `.github/workflows/deploy-pages.yml` vérifie le projet, construit le site avec le chemin `/app_anglais/` et le déploie automatiquement après chaque push sur `main`. Il peut aussi être lancé manuellement depuis l’onglet Actions. Dans les paramètres du dépôt, configurez **Settings > Pages > Source : GitHub Actions**. Après le premier déploiement réussi, le site sera disponible à l’adresse GitHub Pages du dépôt.
+Le workflow `.github/workflows/deploy-pages.yml` vérifie le projet, construit le site avec le chemin `/app_anglais/` et le déploie automatiquement après chaque push sur `main`. Il peut aussi être lancé manuellement depuis l’onglet Actions. Il tente d’activer GitHub Pages avec la source **GitHub Actions** si le site n’est pas encore configuré. Après le premier déploiement réussi, le site sera disponible à l’adresse GitHub Pages du dépôt.
 
 ## Ajouter des phrases par thème
 
