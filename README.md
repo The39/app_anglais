@@ -17,7 +17,9 @@ Au premier lancement, toutes les phrases sont posées.
 
 Double-cliquez sur `Lancer-Anglais.bat` : le fichier `dist\index.html` s’ouvre dans le navigateur par défaut. Ce fichier est autonome (JavaScript et CSS inclus) : il peut aussi être ouvert directement, sans serveur ni Node.js.
 
-Si `dist\index.html` n’existe pas, construisez-le (voir « Développement »).
+Le build ajoute aussi les fichiers du manifeste et du service worker pour la version installable. Pour installer l’application comme PWA et profiter de son cache hors ligne, ouvrez-la depuis une adresse HTTPS (ou `localhost`), puis utilisez la commande d’installation du navigateur. En local, lancez `npm run build`, puis `npm run preview` et ouvrez l’adresse `localhost` affichée. Les service workers ne fonctionnent pas depuis `file://` ; le lancement par double-clic reste disponible, mais n’installe pas la PWA.
+
+Si `dist\index.html` n’existe pas, construisez l’application (voir « Développement »).
 
 La progression et les phrases ajoutées sont enregistrées dans le navigateur (`localStorage`) : elles restent liées au navigateur utilisé, et changer de navigateur repart de zéro. Si le navigateur refuse d’écrire, un bandeau le signale. Si le navigateur vide ses données à la fermeture, elles sont perdues sans avertissement.
 
@@ -54,7 +56,7 @@ Stack : Vite, React, TypeScript, Vitest et Testing Library, Oxlint, Prettier. No
 ```sh
 npm install          # dépendances
 npm run dev          # serveur de développement
-npm run build        # construit dist\index.html (fichier unique)
+npm run build        # construit dist\index.html et les fichiers de la PWA
 npm test             # tests
 npm run lint         # Oxlint
 npm run format:check # Prettier
