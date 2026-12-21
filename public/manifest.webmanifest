@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Anglais – révision espacée",
+  "short_name": "Anglais",
+  "description": "Révisez vos phrases d’anglais avec la répétition espacée.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
