@@ -22,6 +22,7 @@ Application React de révision d’anglais par répétition espacée, pour un ut
 - La progression vit dans le `localStorage` du navigateur (clé `anglais-react:v1`, valeur `{ phrases, progress }`). Pour changer ce format, migrer vers une nouvelle clé versionnée (`anglais-react:v2`) en convertissant l’ancien contenu : `loadState` repart de zéro sur tout format inconnu.
 - Le catalogue de phrases fonctionne hors ligne. L’import Word fusionne avec la liste existante, y compris les ajouts du catalogue, et actualise l’anglais des phrases reconnues par leur français.
 - La version PWA enregistre `public/sw.js` en production et met en cache l’application, son manifeste et son icône. L’installation et le service worker nécessitent HTTPS ou `localhost`; conserver le lancement autonome depuis `file://`, où le service worker n’est pas disponible.
+- GitHub Pages est déployé par `.github/workflows/deploy-pages.yml`; le build utilise `/app_anglais/` seulement quand `GITHUB_PAGES=true`, afin de garder les builds locaux et le lancement autonome inchangés.
 - Le `.docx` source (OneDrive) peut être verrouillé tant que Word est ouvert : en lire une copie. Il porte une étiquette de sensibilité (Purview) : garder lui et `src/data/phrases.json` sur ce poste, et demander l’accord de l’utilisateur avant tout `git remote` ou `git push`.
 
 ## Terminer une évolution

@@ -23,6 +23,10 @@ Si `dist\index.html` n’existe pas, construisez l’application (voir « Dével
 
 La progression et les phrases ajoutées sont enregistrées dans le navigateur (`localStorage`) : elles restent liées au navigateur utilisé, et changer de navigateur repart de zéro. Si le navigateur refuse d’écrire, un bandeau le signale. Si le navigateur vide ses données à la fermeture, elles sont perdues sans avertissement.
 
+## Déploiement GitHub Pages
+
+Le workflow `.github/workflows/deploy-pages.yml` vérifie le projet, construit le site avec le chemin `/app_anglais/` et le déploie automatiquement après chaque push sur `main`. Il peut aussi être lancé manuellement depuis l’onglet Actions. Dans les paramètres du dépôt, configurez **Settings > Pages > Source : GitHub Actions**. Après le premier déploiement réussi, le site sera disponible à l’adresse GitHub Pages du dépôt.
+
 ## Ajouter des phrases par thème
 
 En bas de page, ouvrez « Ajouter des phrases par thème », choisissez un thème et cochez les propositions français–anglais souhaitées. Chaque thème intégré propose 50 phrases. Vous pouvez sélectionner des phrases dans plusieurs thèmes avant de cliquer sur « Ajouter les phrases sélectionnées ». Les phrases déjà présentes sont signalées et ne sont pas ajoutées deux fois.
