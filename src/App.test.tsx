@@ -57,8 +57,8 @@ describe('App', () => {
     ).not.toBeInTheDocument()
     const expectedDelays = [
       [/^Rapidement, sans hésitation/, 'À revoir dans 7 jours'],
-      [/^Moyennement/, 'À revoir dans 3 jours'],
-      [/^Pas du tout/, 'À revoir demain'],
+      [/^Moyennement/, 'À revoir demain'],
+      [/^Pas du tout/, 'À revoir en fin de séance'],
     ] as const
     for (const [name, delay] of expectedDelays) {
       const button = screen.getByRole('button', { name })
@@ -174,14 +174,52 @@ describe('App', () => {
     launch('2026-03-10', [bonjour])
 
     await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
-    await user.click(screen.getByRole('button', { name: /^Pas du tout/ }))
+    await user.click(screen.getByRole('button', { name: /^Moyennement/ }))
 
     expect(
       screen.getByText('Prochaine révision : demain (mercredi 11 mars).'),
     ).toBeInTheDocument()
   })
 
-  it('double le délai annoncé pour « Rapidement » quand la phrase a déjà été réussie', async () => {
+  it('repose en fin de séance une phrase notée « Pas du tout », jusqu’à ce qu’elle soit sue', async () => {
+    const user = userEvent.setup()
+    launch('2026-03-10', [bonjour, merci])
+
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Pas du tout/ }))
+    expect(screen.getByText('Merci')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 2 sur 3')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Moyennement/ }))
+
+    expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 3 sur 3')).toBeInTheDocument()
+    expect(screen.queryByText('Hello')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Pas du tout/ }))
+    expect(screen.getByText('Phrase 4 sur 4')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Moyennement/ }))
+
+    expect(
+      screen.getByRole('heading', { name: 'Séance terminée' }),
+    ).toBeInTheDocument()
+  })
+
+  it('reprend au lancement suivant du jour une phrase ratée qui n’a pas été reposée', async () => {
+    const user = userEvent.setup()
+    const firstLaunch = launch('2026-03-10', [bonjour, merci])
+    await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
+    await user.click(screen.getByRole('button', { name: /^Pas du tout/ }))
+    firstLaunch.unmount()
+
+    launch('2026-03-10', [bonjour, merci])
+
+    expect(screen.getByText('Bonjour')).toBeInTheDocument()
+    expect(screen.getByText('Phrase 1 sur 2')).toBeInTheDocument()
+  })
+
+  it('allonge le délai annoncé pour « Rapidement » quand la phrase a déjà été réussie', async () => {
     const user = userEvent.setup()
     const firstLaunch = launch('2026-03-10', [bonjour])
     await user.click(screen.getByRole('button', { name: 'Voir la réponse' }))
@@ -213,8 +251,7 @@ describe('App', () => {
   })
 
   it.each([
-    { rating: 'Pas du tout', tooEarly: '2026-03-10', due: '2026-03-11' },
-    { rating: 'Moyennement', tooEarly: '2026-03-12', due: '2026-03-13' },
+    { rating: 'Moyennement', tooEarly: '2026-03-10', due: '2026-03-11' },
     {
       rating: 'Rapidement, sans hésitation',
       tooEarly: '2026-03-16',

@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { nextReview } from './scheduling.ts'
+import { nextReview, type Rating } from './scheduling.ts'
+
+const successiveIntervals = (ratings: Rating[], previousIntervalDays = 0) =>
+  ratings.map((rating) => {
+    previousIntervalDays = nextReview(
+      rating,
+      '2026-03-10',
+      previousIntervalDays,
+    ).intervalDays
+    return previousIntervalDays
+  })
 
 describe('nextReview', () => {
-  it('redemande une phrase ratée dès le lendemain', () => {
+  it('repose une phrase ratée en fin de séance, le jour même', () => {
     expect(nextReview('hard', '2026-03-10')).toEqual({
+      intervalDays: 0,
+      dueDate: '2026-03-10',
+    })
+  })
+
+  it('redemande une phrase moyennement sue dès le lendemain la première fois', () => {
+    expect(nextReview('medium', '2026-03-10')).toEqual({
       intervalDays: 1,
       dueDate: '2026-03-11',
     })
@@ -16,14 +33,7 @@ describe('nextReview', () => {
     ['2026-03-28', '2026-03-29'],
     ['2026-10-24', '2026-10-25'],
   ])('le lendemain du %s tombe le %s', (today, tomorrow) => {
-    expect(nextReview('hard', today).dueDate).toBe(tomorrow)
-  })
-
-  it('redemande une phrase moyennement sue dans 3 jours', () => {
-    expect(nextReview('medium', '2026-03-10')).toEqual({
-      intervalDays: 3,
-      dueDate: '2026-03-13',
-    })
+    expect(nextReview('medium', today).dueDate).toBe(tomorrow)
   })
 
   it('redemande une phrase sue sans hésitation dans 7 jours la première fois', () => {
@@ -33,24 +43,48 @@ describe('nextReview', () => {
     })
   })
 
-  it("double l'intervalle à chaque réussite sans hésitation, plafonné à 90 jours", () => {
-    const intervals: number[] = []
-    let previousIntervalDays = 0
-    for (let i = 0; i < 6; i++) {
-      previousIntervalDays = nextReview(
-        'easy',
-        '2026-03-10',
-        previousIntervalDays,
-      ).intervalDays
-      intervals.push(previousIntervalDays)
-    }
-
-    expect(intervals).toEqual([7, 14, 28, 56, 90, 90])
+  it('nouvelle phrase : en fin de séance, puis 1, 3, 7 et 14 jours', () => {
+    expect(
+      successiveIntervals(['hard', 'medium', 'medium', 'medium', 'medium']),
+    ).toEqual([0, 1, 3, 7, 14])
   })
 
-  it('repart de zéro après une hésitation, même sur une phrase très bien connue', () => {
-    expect(nextReview('hard', '2026-03-10', 56).intervalDays).toBe(1)
-    expect(nextReview('medium', '2026-03-10', 56).intervalDays).toBe(3)
-    expect(nextReview('easy', '2026-03-10', 1).intervalDays).toBe(7)
+  it('déjà un peu connue : 1, 3, 7, 14 jours, puis reste à 14 jours', () => {
+    expect(
+      successiveIntervals(['medium', 'medium', 'medium', 'medium', 'medium']),
+    ).toEqual([1, 3, 7, 14, 14])
   })
+
+  it('bien maîtrisée : 7, 14, 30 jours, puis 60 et 90 jours', () => {
+    expect(
+      successiveIntervals(['easy', 'easy', 'easy', 'easy', 'easy', 'easy']),
+    ).toEqual([7, 14, 30, 60, 90, 90])
+  })
+
+  it('« Pas du tout » ramène en fin de séance, même une phrase très bien connue', () => {
+    expect(successiveIntervals(['hard', 'hard'], 90)).toEqual([0, 0])
+  })
+
+  it('« Moyennement » ramène à 14 jours une phrase revue à plus de 14 jours', () => {
+    expect(nextReview('medium', '2026-03-10', 30).intervalDays).toBe(14)
+    expect(nextReview('medium', '2026-03-10', 90).intervalDays).toBe(14)
+  })
+
+  it('« Rapidement » donne au moins 7 jours, ou le cran suivant de l’échelle', () => {
+    expect(nextReview('easy', '2026-03-10', 0).intervalDays).toBe(7)
+    expect(nextReview('easy', '2026-03-10', 3).intervalDays).toBe(7)
+    expect(nextReview('easy', '2026-03-10', 7).intervalDays).toBe(14)
+  })
+
+  it.each([
+    [28, 30],
+    [56, 60],
+  ])(
+    'reprend un intervalle de l’ancien planning (%i jours) au cran suivant : %i jours',
+    (previousIntervalDays, expected) => {
+      expect(
+        nextReview('easy', '2026-03-10', previousIntervalDays).intervalDays,
+      ).toBe(expected)
+    },
+  )
 })

@@ -1,4 +1,5 @@
 export function formatDelay(days: number): string {
+  if (days === 0) return 'en fin de séance'
   return days === 1 ? 'demain' : `dans ${days} jours`
 }
 

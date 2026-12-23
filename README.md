@@ -45,13 +45,23 @@ Une phrase est reconnue par son texte français, sans tenir compte de la casse, 
 
 ## Règles de révision
 
-| Réponse                     | Prochaine révision                                                                                      |
-| --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| Pas du tout                 | le lendemain                                                                                            |
-| Moyennement                 | dans 3 jours                                                                                            |
-| Rapidement, sans hésitation | dans 7 jours, puis le double de l’intervalle précédent à chaque réussite rapide (14, 28, 56), max. 90 j |
+Chaque réponse indique votre niveau de connaissance de la phrase :
 
-Une séance contient les phrases à réviser aujourd’hui ou en retard (les plus en retard d’abord), puis les phrases jamais vues, dans l’ordre du document. Une phrase n’est posée qu’une fois par séance.
+| Réponse                     | Niveau de connaissance | Révisions                                                                    |
+| --------------------------- | ---------------------- | ---------------------------------------------------------------------------- |
+| Pas du tout                 | Nouvelle phrase        | en fin de séance, au lieu de 10 minutes après l’apprentissage                |
+| Moyennement                 | Déjà un peu connue     | dans 1 jour, puis 3, 7 et 14 jours ; ensuite tous les 14 jours               |
+| Rapidement, sans hésitation | Bien maîtrisée         | dans 7 jours, puis 14 et 30 jours, puis 60 jours ; ensuite tous les 90 jours |
+
+Les durées se comptent depuis la révision précédente. Les niveaux partagent une même échelle : fin de séance, 1, 3, 7, 14, 30, 60, puis 90 jours. Chaque réponse fait monter la phrase d’un cran, dans les limites de son niveau :
+
+- « Pas du tout » la ramène toujours en fin de séance, même quand elle était bien connue ;
+- « Moyennement » donne entre 1 et 14 jours : une phrase revue à 30 jours ou plus redescend à 14 jours ;
+- « Rapidement » donne au moins 7 jours.
+
+Une nouvelle phrase ratée revient donc en fin de séance, puis, si vous répondez « Moyennement », dans 1, 3, 7 et 14 jours.
+
+Une séance contient les phrases à réviser aujourd’hui ou en retard (les plus en retard d’abord), puis les phrases jamais vues, dans l’ordre du document. Une phrase notée « Pas du tout » est reposée en fin de séance jusqu’à ce que vous répondiez « Moyennement » ou « Rapidement » ; si la séance est interrompue, elle revient au lancement suivant. Les autres phrases ne sont posées qu’une fois par séance.
 
 Raccourcis clavier, une fois la réponse affichée : `1` Rapidement, `2` Moyennement, `3` Pas du tout.
 

@@ -9,8 +9,8 @@ describe('recordReview', () => {
     const progress = recordReview({}, bonjour, 'medium', '2026-03-10')
 
     expect(progress[phraseKey('Bonjour')]).toEqual({
-      intervalDays: 3,
-      dueDate: '2026-03-13',
+      intervalDays: 1,
+      dueDate: '2026-03-11',
       history: [{ date: '2026-03-10', rating: 'medium' }],
     })
   })

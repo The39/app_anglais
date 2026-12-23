@@ -48,13 +48,17 @@ export default function App({
   }
 
   function handleRate(rating: Rating) {
-    const nextProgress = recordReview(progress, queue[position], rating, today)
+    const phrase = queue[position]
+    const nextProgress = recordReview(progress, phrase, rating, today)
     setProgress(nextProgress)
     persist({ phrases: importedPhrases, progress: nextProgress })
+    if (nextProgress[phraseKey(phrase.french)].dueDate === today)
+      setPlan((plan) => ({ ...plan, queue: [...plan.queue, phrase] }))
     setPosition(position + 1)
   }
 
-  // Replanifie avec la progression déjà enregistrée : les phrases notées aujourd'hui ne reviennent pas.
+  // Replanifie avec la progression déjà enregistrée : seules les phrases à revoir aujourd'hui
+  // (notées « Pas du tout ») reviennent parmi celles déjà notées.
   function handleImport({ phrases }: ParsedDocx): number {
     const knownKeys = new Set(deck.map(({ french }) => phraseKey(french)))
     const addedCount = phrases.filter(

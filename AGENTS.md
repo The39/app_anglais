@@ -17,7 +17,8 @@ Application React de révision d’anglais par répétition espacée, pour un ut
 
 ## Décisions et pièges
 
-- Les intervalles progressifs (valeurs dans `scheduling.ts`) ont été confirmés par l’utilisateur : en changer les valeurs se décide avec lui, puis se reporte dans le tableau « Règles de révision » du README.
+- Les intervalles (valeurs dans `scheduling.ts`) ont été confirmés par l’utilisateur : en changer les valeurs se décide avec lui, puis se reporte dans le tableau « Règles de révision » du README. Depuis décembre 2026, chaque réponse donne un niveau de connaissance qui borne un cran d’une échelle commune (1, 3, 7, 14, 30, 60, 90 j). Les intervalles 28 et 56 j de l’ancien planning (doublement) passent au cran supérieur.
+- « Pas du tout » donne un intervalle de 0 jour (`dueDate` = aujourd’hui) : `App` remet la phrase en fin de file. L’utilisateur a choisi cette solution plutôt qu’une vraie attente de 10 minutes, qui demanderait une heure d’échéance et un compte à rebours. Le format enregistré reste donc `anglais-react:v1`.
 - Après affichage de la réponse, « Écouter la réponse » utilise la synthèse vocale du navigateur avec la langue `en-US`; l’application signale l’indisponibilité ou l’échec de la lecture.
 - La progression vit dans le `localStorage` du navigateur (clé `anglais-react:v1`, valeur `{ phrases, progress }`). Pour changer ce format, migrer vers une nouvelle clé versionnée (`anglais-react:v2`) en convertissant l’ancien contenu : `loadState` repart de zéro sur tout format inconnu.
 - Le catalogue de phrases fonctionne hors ligne. L’import Word fusionne avec la liste existante, y compris les ajouts du catalogue, et actualise l’anglais des phrases reconnues par leur français.
